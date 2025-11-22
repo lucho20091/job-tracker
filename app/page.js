@@ -12,6 +12,29 @@ import { supabase } from '@/src/integrations/supabase/client';
 const JOB_TRACKER_KEY = 'jobTrackerItems';
 const JOB_LEADS_KEY = 'jobLeadItems';
 
+// Helper function to filter job data based on type to match Supabase schema
+const filterJobDataForSupabase = (job, type) => {
+  const baseFields = ['id', 'user_id', 'company_name', 'job_position', 'job_application_url', 'company_url', 'job_isRemote', 'created_at'];
+  let filteredJob = {};
+
+  if (type === 'tracker') {
+    const trackerFields = [...baseFields, 'job_description', 'status_application'];
+    for (const field of trackerFields) {
+      if (job[field] !== undefined) {
+        filteredJob[field] = job[field];
+      }
+    }
+  } else if (type === 'leads') {
+    const leadFields = [...baseFields, 'job_hasApplied'];
+    for (const field of leadFields) {
+      if (job[field] !== undefined) {
+        filteredJob[field] = job[field];
+      }
+    }
+  }
+  return filteredJob;
+};
+
 export default function Home() {
   const { session, loading: sessionLoading } = useSession();
   const [view, setView] = useState('tracker'); // 'tracker' or 'leads'
@@ -57,7 +80,7 @@ export default function Home() {
     } finally {
       setDataLoading(false);
     }
-  }, [userId, supabase]);
+  }, [userId]);
 
   const migrateLocalStorageData = useCallback(async () => {
     if (!userId) return; // Only migrate if authenticated
@@ -70,7 +93,7 @@ export default function Home() {
       toast.loading('Migrating local data to Supabase...');
       try {
         if (localTrackerJobs.length > 0) {
-          const trackerUpload = localTrackerJobs.map(job => ({ ...job, user_id: userId }));
+          const trackerUpload = localTrackerJobs.map(job => filterJobDataForSupabase({ ...job, user_id: userId }, 'tracker'));
           const { error } = await supabase.from('job_tracker_entries').insert(trackerUpload);
           if (error) throw error;
           saveJobs(JOB_TRACKER_KEY, []); // Clear local storage after successful upload
@@ -78,7 +101,7 @@ export default function Home() {
         }
 
         if (localLeadJobs.length > 0) {
-          const leadUpload = localLeadJobs.map(job => ({ ...job, user_id: userId }));
+          const leadUpload = localLeadJobs.map(job => filterJobDataForSupabase({ ...job, user_id: userId }, 'leads'));
           const { error } = await supabase.from('job_lead_entries').insert(leadUpload);
           if (error) throw error;
           saveJobs(JOB_LEADS_KEY, []); // Clear local storage after successful upload
@@ -96,7 +119,7 @@ export default function Home() {
     }
     // Always fetch from Supabase after potential migration or if no local data
     fetchJobs();
-  }, [userId, supabase, fetchJobs]);
+  }, [userId, fetchJobs]);
 
   useEffect(() => {
     if (!sessionLoading) {
@@ -116,12 +139,14 @@ export default function Home() {
       const jobWithUserId = { ...newJob, user_id: userId };
       try {
         if (view === 'tracker') {
-          const { data, error } = await supabase.from('job_tracker_entries').insert(jobWithUserId).select();
+          const filteredJob = filterJobDataForSupabase(jobWithUserId, 'tracker');
+          const { data, error } = await supabase.from('job_tracker_entries').insert(filteredJob).select();
           if (error) throw error;
           setJobTrackerItems((prev) => [...prev, data[0]]);
           toast.success('Job tracker entry added!');
         } else {
-          const { data, error } = await supabase.from('job_lead_entries').insert(jobWithUserId).select();
+          const filteredJob = filterJobDataForSupabase(jobWithUserId, 'leads');
+          const { data, error } = await supabase.from('job_lead_entries').insert(filteredJob).select();
           if (error) throw error;
           setJobLeadItems((prev) => [...prev, data[0]]);
           toast.success('Job lead entry added!');
