@@ -7,6 +7,7 @@ import { useSession } from '@/src/components/SessionContextProvider';
 import { supabase } from '@/src/integrations/supabase/client';
 import { loadJobs, saveJobs } from '@/lib/localStorage';
 import toast from 'react-hot-toast';
+import { Button } from '@/src/components/ui/button'; // Import the Button component
 
 // Helper function to map Supabase snake_case data to React camelCase state
 const mapSupabaseJobToReactState = (supabaseJob) => {
@@ -143,9 +144,14 @@ export default function EditJobPage({ params }) {
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-zinc-50 font-sans dark:bg-[var(--color-black-950)] py-12 px-4 sm:px-6 lg:px-8">
-      <h1 className="text-4xl font-bold text-center text-black dark:text-[var(--color-black-200)] mb-8">
-        Edit Job Lead
-      </h1>
+      <div className="w-full max-w-md flex justify-between items-center mb-8">
+        <Button variant="outline" onClick={() => router.back()}>
+          Go Back
+        </Button>
+        <h1 className="text-4xl font-bold text-center text-black dark:text-[var(--color-black-200)] flex-grow">
+          Edit Job Lead
+        </h1>
+      </div>
       <JobForm initialData={initialJobData} onSubmit={handleUpdateJob} isEditMode={true} />
     </div>
   );
