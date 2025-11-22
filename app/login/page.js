@@ -29,7 +29,7 @@ export default function LoginPage() {
         </h2>
         <Auth
           supabaseClient={supabase}
-          providers={["google", "github"]}
+          providers={["google"]}
           appearance={{
             theme: ThemeSupa,
             variables: {
