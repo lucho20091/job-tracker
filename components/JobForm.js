@@ -6,37 +6,35 @@ import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
 import { Label } from "@/src/components/ui/label";
 import { Checkbox } from "@/src/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/src/components/ui/select";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-const JobForm = ({ onSubmit, initialData = {}, isEditMode = false }) => {
+const JobForm = ({ onSubmit, initialData = null, isEditMode = false }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [formData, setFormData] = useState({
-    company_name: "",
-    job_position: "",
-    job_application_url: "",
-    company_url: "",
-    job_isRemote: true,
-    job_description: "",
-    job_hasApplied: false,
-    ...initialData, // Pre-populate with initialData if provided
+
+  // Initialize formData using a function to ensure it runs only once on mount
+  // and correctly uses initialData if provided.
+  const [formData, setFormData] = useState(() => {
+    return {
+      company_name: "",
+      job_position: "",
+      job_application_url: "",
+      company_url: "",
+      job_isRemote: true,
+      job_description: "",
+      job_hasApplied: false,
+      ...(initialData || {}), // Use initialData if it exists, otherwise an empty object
+    };
   });
 
-  // Update form data if initialData changes (e.g., when navigating to edit page)
+  // This useEffect should only run if initialData changes AND we are in edit mode
+  // and the data is actually different from the current form state.
   useEffect(() => {
-    if (initialData) {
-      setFormData((prevData) => ({
-        ...prevData,
-        ...initialData,
-      }));
+    if (isEditMode && initialData && formData.id !== initialData.id) {
+      // Only update if the ID of the initialData is different from the current formData ID
+      // This prevents re-setting the form data if it's already populated with the correct item
+      setFormData(initialData);
     }
-  }, [initialData]);
+  }, [initialData, isEditMode, formData.id]); // Depend on initialData, isEditMode, and formData.id
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -56,10 +54,8 @@ const JobForm = ({ onSubmit, initialData = {}, isEditMode = false }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (isEditMode) {
-      // In edit mode, pass the current form data (which includes the ID from initialData)
       onSubmit(formData);
     } else {
-      // In add mode, generate new ID and created_at
       onSubmit({
         ...formData,
         id: crypto.randomUUID(),
