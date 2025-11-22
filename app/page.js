@@ -288,42 +288,47 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col items-center bg-zinc-50 font-sans dark:bg-black py-12 px-4 sm:px-6 lg:px-8">
       <Toaster />
-      <main className="w-full max-w-4xl">
-        <h1 className="text-4xl font-bold text-center text-black dark:text-zinc-50 mb-8">
-          Job Application Dashboard
-        </h1>
+      <main className="w-full max-w-7xl mx-auto lg:flex lg:space-x-8"> {/* Adjusted max-w and added flex for desktop */}
+        {/* Left Column: Title and View Toggles */}
+        <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0">
+          <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-zinc-50 mb-8">
+            Job Application Dashboard
+          </h1>
 
-        <div className="flex justify-center gap-4 mb-8">
-          <button
-            onClick={() => setView('tracker')}
-            className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
-              view === 'tracker'
-                ? 'bg-blue-600 text-white shadow-lg'
-                : 'bg-zinc-200 text-zinc-800 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-600'
-            }`}
-          >
-            Job Tracker
-          </button>
-          <button
-            onClick={() => setView('leads')}
-            className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
-              view === 'leads'
-                ? 'bg-blue-600 text-white shadow-lg'
-                : 'bg-zinc-200 text-zinc-800 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-600'
-            }`}
-          >
-            Job Leads
-          </button>
+          <div className="flex justify-center lg:justify-start gap-4 mb-8 w-full">
+            <button
+              onClick={() => setView('tracker')}
+              className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
+                view === 'tracker'
+                  ? 'bg-blue-600 text-white shadow-lg'
+                  : 'bg-zinc-200 text-zinc-800 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-600'
+              }`}
+            >
+              Job Tracker
+            </button>
+            <button
+              onClick={() => setView('leads')}
+              className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
+                view === 'leads'
+                  ? 'bg-blue-600 text-white shadow-lg'
+                  : 'bg-zinc-200 text-zinc-800 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-600'
+              }`}
+            >
+              Job Leads
+            </button>
+          </div>
         </div>
 
-        <JobForm type={view} onSubmit={addJob} />
-
-        <JobList
-          jobs={view === 'tracker' ? jobTrackerItems : jobLeadItems}
-          type={view}
-          onDelete={deleteJob}
-          onUpdate={updateJob}
-        />
+        {/* Right Column: Job Form and Job List */}
+        <div className="lg:w-2/3 flex flex-col space-y-8">
+          <JobForm type={view} onSubmit={addJob} />
+          <JobList
+            jobs={view === 'tracker' ? jobTrackerItems : jobLeadItems}
+            type={view}
+            onDelete={deleteJob}
+            onUpdate={updateJob}
+          />
+        </div>
       </main>
     </div>
   );
