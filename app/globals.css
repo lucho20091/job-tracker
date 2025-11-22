@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-black-200: #d2ccc6; /* texto */
+  --color-black-600: #71665b; /* background input y demas */
+  --color-black-700: #554d44;
+  --color-black-900: #1c1a17;
+  --color-black-950: #141210;
+
+  --background: #ffffff; /* Default light background */
+  --foreground: #171717; /* Default light foreground */
 }
 
 @theme inline {
@@ -14,8 +20,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--color-black-950); /* Dark background */
+    --foreground: var(--color-black-200); /* Dark foreground */
   }
 }
 

@@ -293,19 +293,19 @@ export default function Home() {
 
   if (sessionLoading || dataLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-black">
-        <p className="text-lg text-black dark:text-zinc-50">Loading...</p>
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-[var(--color-black-950)]">
+        <p className="text-lg text-black dark:text-[var(--color-black-200)]">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-zinc-50 font-sans dark:bg-black py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col items-center bg-zinc-50 font-sans dark:bg-[var(--color-black-950)] py-12 px-4 sm:px-6 lg:px-8">
       <Toaster />
       <main className="w-full max-w-7xl mx-auto lg:flex lg:space-x-8">
         {/* Left Column: Title, View Toggles, and Job Form */}
         <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0 space-y-8">
-          <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-zinc-50">
+          <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-[var(--color-black-200)]">
             Job Application Dashboard
           </h1>
 
@@ -313,14 +313,14 @@ export default function Home() {
             <Button
               variant={view === 'tracker' ? 'default' : 'outline'}
               onClick={() => setView('tracker')}
-              className={view === 'tracker' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-zinc-700'}
+              className={view === 'tracker' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
             >
               Job Tracker
             </Button>
             <Button
               variant={view === 'leads' ? 'default' : 'outline'}
               onClick={() => setView('leads')}
-              className={view === 'leads' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-zinc-700'}
+              className={view === 'leads' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
             >
               Job Leads
             </Button>
