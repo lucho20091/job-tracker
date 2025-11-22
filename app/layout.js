@@ -1,6 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionContextProvider } from "@/src/components/SessionContextProvider";
+import Navbar from "@/src/components/Navbar"; // Import the Navbar component
+import { Toaster } from 'react-hot-toast'; // Import Toaster for global toasts
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,6 +26,8 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <SessionContextProvider>
+          <Toaster /> {/* Place Toaster here for global access */}
+          <Navbar /> {/* Render the Navbar */}
           {children}
         </SessionContextProvider>
       </body>

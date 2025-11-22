@@ -1,11 +1,11 @@
 "use client";
 
-import { Auth } from '@supabase/auth-ui-react';
-import { ThemeSupa } from '@supabase/auth-ui-shared';
-import { supabase } from '@/src/integrations/supabase/client'; // Corrected import path
-import { useSession } from '@/src/components/SessionContextProvider';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { Auth } from "@supabase/auth-ui-react";
+import { ThemeSupa } from "@supabase/auth-ui-shared";
+import { supabase } from "@/src/integrations/supabase/client"; // Corrected import path
+import { useSession } from "@/src/components/SessionContextProvider";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function LoginPage() {
   const { session, loading } = useSession();
@@ -13,7 +13,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!loading && session) {
-      router.push('/');
+      router.push("/");
     }
   }, [session, loading, router]);
 
@@ -29,21 +29,23 @@ export default function LoginPage() {
         </h2>
         <Auth
           supabaseClient={supabase}
-          providers={['google', 'github']}
+          providers={["google", "github"]}
           appearance={{
             theme: ThemeSupa,
             variables: {
               default: {
                 colors: {
-                  brand: 'hsl(210 70% 50%)', // Blue-600
-                  brandAccent: 'hsl(210 70% 40%)', // Blue-700
+                  brand: "hsl(210 70% 50%)", // Blue-600
+                  brandAccent: "hsl(210 70% 40%)", // Blue-700
                 },
               },
             },
           }}
           theme="light"
           magicLink={true}
-          redirectTo={process.env.NEXT_PUBLIC_VERCEL_URL || 'http://localhost:3000/'}
+          redirectTo={
+            process.env.NEXT_PUBLIC_VERCEL_URL || "http://localhost:32100/"
+          }
         />
       </div>
     </div>
