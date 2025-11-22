@@ -39,7 +39,10 @@ const mapReactJobToSupabase = (job) => {
 const JOB_LEADS_KEY = 'jobLeadItems';
 
 export default function EditJobPage({ params }) {
-  const { id } = params;
+  // Unwrap the params Promise using React.use()
+  const resolvedParams = React.use(params);
+  const { id } = resolvedParams;
+
   const router = useRouter();
   const { session, loading: sessionLoading } = useSession();
   const [initialJobData, setInitialJobData] = useState(null);
