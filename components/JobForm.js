@@ -94,20 +94,6 @@ const JobForm = ({ type, onSubmit }) => {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="job_application_url">
-          Job Application URL {isTracker && <span className="text-red-500">*</span>}
-        </Label>
-        <Input
-          type="url"
-          id="job_application_url"
-          name="job_application_url"
-          value={formData.job_application_url}
-          onChange={handleChange}
-          {...(isTracker && { required: true })}
-        />
-      </div>
-
       <div className="flex items-center space-x-2">
         <Checkbox
           id="job_isRemote"
@@ -120,22 +106,37 @@ const JobForm = ({ type, onSubmit }) => {
 
       {/* Show Advanced Button for Tracker */}
       {isTracker && (
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full mt-4"
-          onClick={() => setShowAdvanced(!showAdvanced)}
-        >
-          {showAdvanced ? (
-            <>
-              Hide Advanced <ChevronUp className="ml-2 h-4 w-4" />
-            </>
-          ) : (
-            <>
-              Show Advanced <ChevronDown className="ml-2 h-4 w-4" />
-            </>
-          )}
-        </Button>
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="job_application_url">
+              Job Application URL <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              type="url"
+              id="job_application_url"
+              name="job_application_url"
+              value={formData.job_application_url}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full mt-4"
+            onClick={() => setShowAdvanced(!showAdvanced)}
+          >
+            {showAdvanced ? (
+              <>
+                Hide Advanced <ChevronUp className="ml-2 h-4 w-4" />
+              </>
+            ) : (
+              <>
+                Show Advanced <ChevronDown className="ml-2 h-4 w-4" />
+              </>
+            )}
+          </Button>
+        </>
       )}
 
       {/* Advanced Fields for Tracker */}
@@ -186,28 +187,10 @@ const JobForm = ({ type, onSubmit }) => {
         </div>
       )}
 
-      {/* Fields for Leads (always visible, as per original logic for leads) */}
+      {/* Fields for Leads (only company_name, job_position, job_isRemote are visible by default) */}
       {!isTracker && (
         <>
-          <div className="space-y-2">
-            <Label htmlFor="company_url">Company URL</Label>
-            <Input
-              type="url"
-              id="company_url"
-              name="company_url"
-              value={formData.company_url}
-              onChange={handleChange}
-            />
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="job_hasApplied"
-              name="job_hasApplied"
-              checked={formData.job_hasApplied}
-              onCheckedChange={(checked) => handleSelectChange('job_hasApplied', checked)}
-            />
-            <Label htmlFor="job_hasApplied">Has Applied</Label>
-          </div>
+          {/* No additional fields for leads by default, as requested */}
         </>
       )}
 
