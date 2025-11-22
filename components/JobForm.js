@@ -13,20 +13,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
-import { ChevronDown, ChevronUp } from "lucide-react"; // Import icons for the advanced button
+import { ChevronDown, ChevronUp } from "lucide-react";
 
-const JobForm = ({ type, onSubmit }) => {
-  const isTracker = type === "tracker";
-  const [showAdvanced, setShowAdvanced] = useState(false); // New state for advanced fields
+const JobForm = ({ onSubmit }) => {
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [formData, setFormData] = useState({
     company_name: "",
     job_position: "",
-    job_application_url: "",
+    job_application_url: "", // Now optional
     company_url: "",
     job_isRemote: true,
-    job_description: "", // Always include, default empty
-    status_application: "applied", // Always include, default 'applied'
-    job_hasApplied: false, // Always include, default false
+    job_description: "", // New optional field
+    job_hasApplied: false,
   });
 
   const handleChange = (e) => {
@@ -58,10 +56,9 @@ const JobForm = ({ type, onSubmit }) => {
       company_url: "",
       job_isRemote: true,
       job_description: "",
-      status_application: "applied",
       job_hasApplied: false,
     });
-    setShowAdvanced(false); // Reset advanced view after submission
+    setShowAdvanced(false);
   };
 
   return (
@@ -70,7 +67,7 @@ const JobForm = ({ type, onSubmit }) => {
       className="p-6 bg-white dark:bg-[var(--color-black-900)] shadow-md rounded-lg space-y-4 w-full max-w-md mx-auto border border-zinc-200 dark:border-[var(--color-black-600)]"
     >
       <h2 className="text-2xl font-semibold text-center text-black dark:text-[var(--color-black-200)] mb-6">
-        Add New {isTracker ? "Job Tracker" : "Job Lead"}
+        Add New Job Lead
       </h2>
 
       <div className="space-y-2">
@@ -100,22 +97,7 @@ const JobForm = ({ type, onSubmit }) => {
           required
         />
       </div>
-      {/* Job Application URL always visible for Tracker */}
-      {isTracker && (
-        <div className="space-y-2">
-          <Label htmlFor="job_application_url">
-            Job Application URL <span className="text-red-500">*</span>
-          </Label>
-          <Input
-            type="url"
-            id="job_application_url"
-            name="job_application_url"
-            value={formData.job_application_url}
-            onChange={handleChange}
-            required
-          />
-        </div>
-      )}
+
       <div className="flex items-center space-x-2">
         <Checkbox
           id="job_isRemote"
@@ -128,7 +110,6 @@ const JobForm = ({ type, onSubmit }) => {
         <Label htmlFor="job_isRemote">Remote Job</Label>
       </div>
 
-      {/* Show Advanced Button for both Tracker and Leads */}
       <Button
         type="button"
         variant="outline"
@@ -146,92 +127,49 @@ const JobForm = ({ type, onSubmit }) => {
         )}
       </Button>
 
-      {/* Advanced Fields for Tracker and Leads */}
       {showAdvanced && (
         <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-[var(--color-black-600)] mt-4">
-          {isTracker ? (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="job_description">Job Description</Label>
-                <Textarea
-                  id="job_description"
-                  name="job_description"
-                  value={formData.job_description}
-                  onChange={handleChange}
-                  rows="3"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="status_application">
-                  Application Status <span className="text-red-500">*</span>
-                </Label>
-                <Select
-                  value={formData.status_application}
-                  onValueChange={(value) =>
-                    handleSelectChange("status_application", value)
-                  }
-                  required
-                >
-                  <SelectTrigger id="status_application">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="applied">Applied</SelectItem>
-                    <SelectItem value="rejected">Rejected</SelectItem>
-                    <SelectItem value="interview">Interview</SelectItem>
-                    <SelectItem value="accepted">Accepted</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="company_url">Company URL</Label>
-                <Input
-                  type="url"
-                  id="company_url"
-                  name="company_url"
-                  value={formData.company_url}
-                  onChange={handleChange}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              {/* Advanced fields for Job Leads */}
-              <div className="space-y-2">
-                <Label htmlFor="job_application_url">Job Application URL</Label>
-                <Input
-                  type="url"
-                  id="job_application_url"
-                  name="job_application_url"
-                  value={formData.job_application_url}
-                  onChange={handleChange}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="company_url">Company URL</Label>
-                <Input
-                  type="url"
-                  id="company_url"
-                  name="company_url"
-                  value={formData.company_url}
-                  onChange={handleChange}
-                />
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="job_hasApplied"
-                  name="job_hasApplied"
-                  checked={formData.job_hasApplied}
-                  onCheckedChange={(checked) =>
-                    handleSelectChange("job_hasApplied", checked)
-                  }
-                />
-                <Label htmlFor="job_hasApplied">Has Applied</Label>
-              </div>
-            </>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="job_description">Job Description</Label>
+            <Textarea
+              id="job_description"
+              name="job_description"
+              value={formData.job_description}
+              onChange={handleChange}
+              rows="3"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="job_application_url">Job Application URL</Label>
+            <Input
+              type="url"
+              id="job_application_url"
+              name="job_application_url"
+              value={formData.job_application_url}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="company_url">Company URL</Label>
+            <Input
+              type="url"
+              id="company_url"
+              name="company_url"
+              value={formData.company_url}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="job_hasApplied"
+              name="job_hasApplied"
+              checked={formData.job_hasApplied}
+              onCheckedChange={(checked) =>
+                handleSelectChange("job_hasApplied", checked)
+              }
+            />
+            <Label htmlFor="job_hasApplied">Has Applied</Label>
+          </div>
         </div>
       )}
 
@@ -239,7 +177,7 @@ const JobForm = ({ type, onSubmit }) => {
         type="submit"
         className="w-full bg-[#8E8071] hover:bg-[#7A6F63] text-white"
       >
-        Add {isTracker ? "Tracker" : "Lead"}
+        Add Lead
       </Button>
     </form>
   );

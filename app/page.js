@@ -6,72 +6,41 @@ import JobList from '../components/JobList';
 import { loadJobs, saveJobs } from '../lib/localStorage';
 import { useSession } from '@/src/components/SessionContextProvider';
 import toast from 'react-hot-toast';
-import { Toaster } from 'react-hot-toast';
 import { supabase } from '@/src/integrations/supabase/client';
-import { Button } from '@/src/components/ui/button'; // Import shadcn Button
+import { Button } from '@/src/components/ui/button';
 
-const JOB_TRACKER_KEY = 'jobTrackerItems';
 const JOB_LEADS_KEY = 'jobLeadItems';
 
-// Helper function to filter job data based on type and map to Supabase schema
-const filterJobDataForSupabase = (job, type) => {
-  const commonMapping = {
-    id: 'id',
-    user_id: 'user_id',
-    company_name: 'company_name',
-    job_position: 'job_position',
-    job_application_url: 'job_application_url',
-    company_url: 'company_url',
-    job_isremote: 'job_isRemote', // Map React state 'job_isRemote' to Supabase 'job_isremote'
-    created_at: 'created_at',
+// Helper function to map React state to Supabase schema (snake_case)
+const mapReactJobToSupabase = (job) => {
+  if (!job) return null;
+  return {
+    id: job.id,
+    user_id: job.user_id,
+    company_name: job.company_name,
+    job_position: job.job_position,
+    job_application_url: job.job_application_url,
+    company_url: job.company_url,
+    job_isremote: job.job_isRemote, // Map React state 'job_isRemote' to Supabase 'job_isremote'
+    job_hasapplied: job.job_hasApplied, // Map React state 'job_hasApplied' to Supabase 'job_hasapplied'
+    job_description: job.job_description, // Include new description field
+    created_at: job.created_at,
   };
-
-  let filteredJob = {};
-
-  if (type === 'tracker') {
-    const trackerMapping = {
-      ...commonMapping,
-      job_description: 'job_description',
-      status_application: 'status_application',
-    };
-    for (const dbField in trackerMapping) {
-      const reactField = trackerMapping[dbField];
-      if (job[reactField] !== undefined) {
-        filteredJob[dbField] = job[reactField];
-      }
-    }
-  } else if (type === 'leads') {
-    const leadMapping = {
-      ...commonMapping,
-      job_hasapplied: 'job_hasApplied', // Map React state 'job_hasApplied' to Supabase 'job_hasapplied'
-    };
-    for (const dbField in leadMapping) {
-      const reactField = leadMapping[dbField];
-      if (job[reactField] !== undefined) {
-        filteredJob[dbField] = job[reactField];
-      }
-    }
-  }
-  return filteredJob;
 };
 
-// New helper function to map Supabase snake_case data to React camelCase state
+// Helper function to map Supabase snake_case data to React camelCase state
 const mapSupabaseJobToReactState = (supabaseJob) => {
   if (!supabaseJob) return null;
   return {
     ...supabaseJob,
     job_isRemote: supabaseJob.job_isremote,
     job_hasApplied: supabaseJob.job_hasapplied,
-    // These might already match, but being explicit for consistency
-    job_description: supabaseJob.job_description,
-    status_application: supabaseJob.status_application,
+    job_description: supabaseJob.job_description, // Include new description field
   };
 };
 
 export default function Home() {
   const { session, loading: sessionLoading } = useSession();
-  const [view, setView] = useState('tracker'); // 'tracker' or 'leads'
-  const [jobTrackerItems, setJobTrackerItems] = useState([]);
   const [jobLeadItems, setJobLeadItems] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
 
@@ -80,7 +49,6 @@ export default function Home() {
   const fetchJobs = useCallback(async () => {
     if (!userId) {
       // If not authenticated, load from local storage
-      setJobTrackerItems(loadJobs(JOB_TRACKER_KEY));
       setJobLeadItems(loadJobs(JOB_LEADS_KEY));
       setDataLoading(false);
       return;
@@ -89,15 +57,6 @@ export default function Home() {
     // Authenticated user: fetch from Supabase
     setDataLoading(true);
     try {
-      const { data: trackerData, error: trackerError } = await supabase
-        .from('job_tracker_entries')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-
-      if (trackerError) throw trackerError;
-      setJobTrackerItems(trackerData ? trackerData.map(mapSupabaseJobToReactState) : []);
-
       const { data: leadsData, error: leadsError } = await supabase
         .from('job_lead_entries')
         .select('*')
@@ -118,32 +77,19 @@ export default function Home() {
   const migrateLocalStorageData = useCallback(async () => {
     if (!userId) return; // Only migrate if authenticated
 
-    const localTrackerJobs = loadJobs(JOB_TRACKER_KEY);
     const localLeadJobs = loadJobs(JOB_LEADS_KEY);
     let migrated = false;
 
-    if (localTrackerJobs.length > 0 || localLeadJobs.length > 0) {
+    if (localLeadJobs.length > 0) {
       toast.loading('Migrating local data to Supabase...');
       try {
-        if (localTrackerJobs.length > 0) {
-          const trackerUpload = localTrackerJobs.map(job => filterJobDataForSupabase({ ...job, user_id: userId }, 'tracker'));
-          const { error } = await supabase.from('job_tracker_entries').insert(trackerUpload);
-          if (error) throw error;
-          saveJobs(JOB_TRACKER_KEY, []); // Clear local storage after successful upload
-          migrated = true;
-        }
-
-        if (localLeadJobs.length > 0) {
-          const leadUpload = localLeadJobs.map(job => filterJobDataForSupabase({ ...job, user_id: userId }, 'leads'));
-          const { error } = await supabase.from('job_lead_entries').insert(leadUpload);
-          if (error) throw error;
-          saveJobs(JOB_LEADS_KEY, []); // Clear local storage after successful upload
-          migrated = true;
-        }
+        const leadUpload = localLeadJobs.map(job => mapReactJobToSupabase({ ...job, user_id: userId }));
+        const { error } = await supabase.from('job_lead_entries').insert(leadUpload);
+        if (error) throw error;
+        saveJobs(JOB_LEADS_KEY, []); // Clear local storage after successful upload
+        migrated = true;
         toast.dismiss();
-        if (migrated) {
-          toast.success('Local data migrated to Supabase!');
-        }
+        toast.success('Local data migrated to Supabase!');
       } catch (error) {
         toast.dismiss();
         toast.error('Failed to migrate local data.');
@@ -171,19 +117,11 @@ export default function Home() {
       // Authenticated: use Supabase
       const jobWithUserId = { ...newJob, user_id: userId };
       try {
-        if (view === 'tracker') {
-          const filteredJob = filterJobDataForSupabase(jobWithUserId, 'tracker');
-          const { data, error } = await supabase.from('job_tracker_entries').insert(filteredJob).select();
-          if (error) throw error;
-          setJobTrackerItems((prev) => [...prev, mapSupabaseJobToReactState(data[0])]); // Map new data
-          toast.success('Job tracker entry added!');
-        } else {
-          const filteredJob = filterJobDataForSupabase(jobWithUserId, 'leads');
-          const { data, error } = await supabase.from('job_lead_entries').insert(filteredJob).select();
-          if (error) throw error;
-          setJobLeadItems((prev) => [...prev, mapSupabaseJobToReactState(data[0])]); // Map new data
-          toast.success('Job lead entry added!');
-        }
+        const supabaseJob = mapReactJobToSupabase(jobWithUserId);
+        const { data, error } = await supabase.from('job_lead_entries').insert(supabaseJob).select();
+        if (error) throw error;
+        setJobLeadItems((prev) => [...prev, mapSupabaseJobToReactState(data[0])]);
+        toast.success('Job lead entry added!');
       } catch (error) {
         console.error('Error adding job:', error.message);
         toast.error('Failed to add job.');
@@ -191,17 +129,10 @@ export default function Home() {
     } else {
       // Unauthenticated: use localStorage
       const jobToAdd = { ...newJob, id: crypto.randomUUID(), created_at: new Date().toISOString() };
-      if (view === 'tracker') {
-        const updatedJobs = [...jobTrackerItems, jobToAdd];
-        setJobTrackerItems(updatedJobs);
-        saveJobs(JOB_TRACKER_KEY, updatedJobs);
-        toast.success('Job tracker entry added to local storage!');
-      } else {
-        const updatedJobs = [...jobLeadItems, jobToAdd];
-        setJobLeadItems(updatedJobs);
-        saveJobs(JOB_LEADS_KEY, updatedJobs);
-        toast.success('Job lead entry added to local storage!');
-      }
+      const updatedJobs = [...jobLeadItems, jobToAdd];
+      setJobLeadItems(updatedJobs);
+      saveJobs(JOB_LEADS_KEY, updatedJobs);
+      toast.success('Job lead entry added to local storage!');
     }
   };
 
@@ -209,34 +140,20 @@ export default function Home() {
     if (userId) {
       // Authenticated: use Supabase
       try {
-        if (view === 'tracker') {
-          const { error } = await supabase.from('job_tracker_entries').delete().eq('id', id).eq('user_id', userId);
-          if (error) throw error;
-          setJobTrackerItems((prev) => prev.filter((job) => job.id !== id));
-          toast.success('Job tracker entry deleted!');
-        } else {
-          const { error } = await supabase.from('job_lead_entries').delete().eq('id', id).eq('user_id', userId);
-          if (error) throw error;
-          setJobLeadItems((prev) => prev.filter((job) => job.id !== id));
-          toast.success('Job lead entry deleted!');
-        }
+        const { error } = await supabase.from('job_lead_entries').delete().eq('id', id).eq('user_id', userId);
+        if (error) throw error;
+        setJobLeadItems((prev) => prev.filter((job) => job.id !== id));
+        toast.success('Job lead entry deleted!');
       } catch (error) {
         console.error('Error deleting job:', error.message);
         toast.error('Failed to delete job.');
       }
     } else {
       // Unauthenticated: use localStorage
-      if (view === 'tracker') {
-        const updatedJobs = jobTrackerItems.filter((job) => job.id !== id);
-        setJobTrackerItems(updatedJobs);
-        saveJobs(JOB_TRACKER_KEY, updatedJobs);
-        toast.success('Job tracker entry deleted from local storage!');
-      } else {
-        const updatedJobs = jobLeadItems.filter((job) => job.id !== id);
-        setJobLeadItems(updatedJobs);
-        saveJobs(JOB_LEADS_KEY, updatedJobs);
-        toast.success('Job lead entry deleted from local storage!');
-      }
+      const updatedJobs = jobLeadItems.filter((job) => job.id !== id);
+      setJobLeadItems(updatedJobs);
+      saveJobs(JOB_LEADS_KEY, updatedJobs);
+      toast.success('Job lead entry deleted from local storage!');
     }
   };
 
@@ -250,44 +167,30 @@ export default function Home() {
           mappedUpdates['job_isremote'] = updates[key];
         } else if (key === 'job_hasApplied') {
           mappedUpdates['job_hasapplied'] = updates[key];
+        } else if (key === 'job_description') { // Handle new description field
+          mappedUpdates['job_description'] = updates[key];
         } else {
           mappedUpdates[key] = updates[key];
         }
       }
 
       try {
-        if (view === 'tracker') {
-          const { data, error } = await supabase.from('job_tracker_entries').update(mappedUpdates).eq('id', id).eq('user_id', userId).select();
-          if (error) throw error;
-          setJobTrackerItems((prev) =>
-            prev.map((job) => (job.id === id ? { ...job, ...updates } : job))
-          );
-          toast.success('Job tracker entry updated!');
-        } else {
-          const { data, error } = await supabase.from('job_lead_entries').update(mappedUpdates).eq('id', id).eq('user_id', userId).select();
-          if (error) throw error;
-          setJobLeadItems((prev) =>
-            prev.map((job) => (job.id === id ? { ...job, ...updates } : job))
-          );
-          toast.success('Job lead entry updated!');
-        }
+        const { data, error } = await supabase.from('job_lead_entries').update(mappedUpdates).eq('id', id).eq('user_id', userId).select();
+        if (error) throw error;
+        setJobLeadItems((prev) =>
+          prev.map((job) => (job.id === id ? { ...job, ...updates } : job))
+        );
+        toast.success('Job lead entry updated!');
       } catch (error) {
         console.error('Error updating job:', error.message);
         toast.error('Failed to update job.');
       }
     } else {
       // Unauthenticated: use localStorage
-      if (view === 'tracker') {
-        const updatedJobs = jobTrackerItems.map((job) => (job.id === id ? { ...job, ...updates } : job));
-        setJobTrackerItems(updatedJobs);
-        saveJobs(JOB_TRACKER_KEY, updatedJobs);
-        toast.success('Job tracker entry updated in local storage!');
-      } else {
-        const updatedJobs = jobLeadItems.map((job) => (job.id === id ? { ...job, ...updates } : job));
-        setJobLeadItems(updatedJobs);
-        saveJobs(JOB_LEADS_KEY, updatedJobs);
-        toast.success('Job lead entry updated in local storage!');
-      }
+      const updatedJobs = jobLeadItems.map((job) => (job.id === id ? { ...job, ...updates } : job));
+      setJobLeadItems(updatedJobs);
+      saveJobs(JOB_LEADS_KEY, updatedJobs);
+      toast.success('Job lead entry updated in local storage!');
     }
   };
 
@@ -301,38 +204,20 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-zinc-50 font-sans dark:bg-[var(--color-black-950)] py-12 px-4 sm:px-6 lg:px-8">
-      <Toaster />
       <main className="w-full max-w-7xl mx-auto lg:flex lg:space-x-8">
-        {/* Left Column: Title, View Toggles, and Job Form */}
+        {/* Left Column: Title and Job Form */}
         <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0 space-y-8">
           <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-[var(--color-black-200)]">
             Job Application Dashboard
           </h1>
-
-          <div className="flex justify-center lg:justify-start gap-4 w-full">
-            <Button
-              variant={view === 'tracker' ? 'default' : 'outline'}
-              onClick={() => setView('tracker')}
-              className={view === 'tracker' ? 'bg-[#8E8071] hover:bg-[#7A6F63] text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
-            >
-              Job Tracker
-            </Button>
-            <Button
-              variant={view === 'leads' ? 'default' : 'outline'}
-              onClick={() => setView('leads')}
-              className={view === 'leads' ? 'bg-[#8E8071] hover:bg-[#7A6F63] text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
-            >
-              Job Leads
-            </Button>
-          </div>
-          <JobForm type={view} onSubmit={addJob} />
+          {/* Removed view toggles */}
+          <JobForm onSubmit={addJob} />
         </div>
 
         {/* Right Column: Job List */}
         <div className="lg:w-2/3 flex flex-col space-y-8">
           <JobList
-            jobs={view === 'tracker' ? jobTrackerItems : jobLeadItems}
-            type={view}
+            jobs={jobLeadItems}
             onDelete={deleteJob}
             onUpdate={updateJob}
           />
