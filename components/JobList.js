@@ -60,7 +60,7 @@ const JobList = ({ jobs, onDelete, onUpdate }) => {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="pt-2">
+            <CardContent className="pt-2 pb-0">
               {job.job_description && (
                 <p className="text-zinc-700 dark:text-[var(--color-black-200)] text-sm mb-2">
                   <span className="font-semibold">Description:</span>{" "}
@@ -81,7 +81,7 @@ const JobList = ({ jobs, onDelete, onUpdate }) => {
             </CardContent>
             <CardFooter className="flex flex-wrap gap-2 pt-0">
               {job.job_application_url && (
-                <Button variant="link" asChild>
+                <Button variant="link" asChild className="p-0">
                   <a
                     href={job.job_application_url}
                     target="_blank"
@@ -92,7 +92,7 @@ const JobList = ({ jobs, onDelete, onUpdate }) => {
                 </Button>
               )}
               {job.company_url && (
-                <Button variant="link" asChild>
+                <Button variant="link" asChild className="p-0">
                   <a
                     href={job.company_url}
                     target="_blank"
