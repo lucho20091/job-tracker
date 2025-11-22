@@ -2,7 +2,7 @@
 
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/src/integrations/supabase/client'; // Corrected import path
 import { useSession } from '@/src/components/SessionContextProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';

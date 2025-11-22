@@ -7,12 +7,13 @@ import { loadJobs, saveJobs } from '../lib/localStorage';
 import { useSession } from '@/src/components/SessionContextProvider';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
+import { supabase } from '@/src/integrations/supabase/client'; // Corrected import path
 
 const JOB_TRACKER_KEY = 'jobTrackerItems';
 const JOB_LEADS_KEY = 'jobLeadItems';
 
 export default function Home() {
-  const { session, supabase, loading } = useSession();
+  const { session, loading } = useSession(); // Removed supabase from here as it's imported directly
   const [view, setView] = useState('tracker'); // 'tracker' or 'leads'
   const [jobTrackerItems, setJobTrackerItems] = useState([]);
   const [jobLeadItems, setJobLeadItems] = useState([]);
