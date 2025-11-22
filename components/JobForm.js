@@ -1,31 +1,31 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Button } from '@/src/components/ui/button';
-import { Input } from '@/src/components/ui/input';
-import { Textarea } from '@/src/components/ui/textarea';
-import { Label } from '@/src/components/ui/label';
-import { Checkbox } from '@/src/components/ui/checkbox';
+import React, { useState } from "react";
+import { Button } from "@/src/components/ui/button";
+import { Input } from "@/src/components/ui/input";
+import { Textarea } from "@/src/components/ui/textarea";
+import { Label } from "@/src/components/ui/label";
+import { Checkbox } from "@/src/components/ui/checkbox";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/src/components/ui/select';
-import { ChevronDown, ChevronUp } from 'lucide-react'; // Import icons for the advanced button
+} from "@/src/components/ui/select";
+import { ChevronDown, ChevronUp } from "lucide-react"; // Import icons for the advanced button
 
 const JobForm = ({ type, onSubmit }) => {
-  const isTracker = type === 'tracker';
+  const isTracker = type === "tracker";
   const [showAdvanced, setShowAdvanced] = useState(false); // New state for advanced fields
   const [formData, setFormData] = useState({
-    company_name: '',
-    job_position: '',
-    job_application_url: '',
-    company_url: '',
+    company_name: "",
+    job_position: "",
+    job_application_url: "",
+    company_url: "",
     job_isRemote: true,
-    job_description: '', // Always include, default empty
-    status_application: 'applied', // Always include, default 'applied'
+    job_description: "", // Always include, default empty
+    status_application: "applied", // Always include, default 'applied'
     job_hasApplied: false, // Always include, default false
   });
 
@@ -33,7 +33,7 @@ const JobForm = ({ type, onSubmit }) => {
     const { name, value, type, checked } = e.target;
     setFormData((prevData) => ({
       ...prevData,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
@@ -46,24 +46,31 @@ const JobForm = ({ type, onSubmit }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ ...formData, id: crypto.randomUUID(), created_at: new Date().toISOString() });
+    onSubmit({
+      ...formData,
+      id: crypto.randomUUID(),
+      created_at: new Date().toISOString(),
+    });
     setFormData({
-      company_name: '',
-      job_position: '',
-      job_application_url: '',
-      company_url: '',
+      company_name: "",
+      job_position: "",
+      job_application_url: "",
+      company_url: "",
       job_isRemote: true,
-      job_description: '',
-      status_application: 'applied',
+      job_description: "",
+      status_application: "applied",
       job_hasApplied: false,
     });
     setShowAdvanced(false); // Reset advanced view after submission
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-6 bg-white dark:bg-zinc-900 shadow-md rounded-lg space-y-4 w-full max-w-md mx-auto border border-zinc-200 dark:border-zinc-700">
+    <form
+      onSubmit={handleSubmit}
+      className="p-6 bg-white dark:bg-zinc-900 shadow-md rounded-lg space-y-4 w-full max-w-md mx-auto border border-zinc-200 dark:border-zinc-700"
+    >
       <h2 className="text-2xl font-semibold text-center text-black dark:text-zinc-50 mb-6">
-        Add New {isTracker ? 'Job Tracker' : 'Job Lead'}
+        Add New {isTracker ? "Job Tracker" : "Job Lead"}
       </h2>
 
       <div className="space-y-2">
@@ -93,17 +100,6 @@ const JobForm = ({ type, onSubmit }) => {
           required
         />
       </div>
-
-      <div className="flex items-center space-x-2">
-        <Checkbox
-          id="job_isRemote"
-          name="job_isRemote"
-          checked={formData.job_isRemote}
-          onCheckedChange={(checked) => handleSelectChange('job_isRemote', checked)}
-        />
-        <Label htmlFor="job_isRemote">Remote Job</Label>
-      </div>
-
       {/* Job Application URL always visible for Tracker */}
       {isTracker && (
         <div className="space-y-2">
@@ -120,6 +116,17 @@ const JobForm = ({ type, onSubmit }) => {
           />
         </div>
       )}
+      <div className="flex items-center space-x-2">
+        <Checkbox
+          id="job_isRemote"
+          name="job_isRemote"
+          checked={formData.job_isRemote}
+          onCheckedChange={(checked) =>
+            handleSelectChange("job_isRemote", checked)
+          }
+        />
+        <Label htmlFor="job_isRemote">Remote Job</Label>
+      </div>
 
       {/* Show Advanced Button for both Tracker and Leads */}
       <Button
@@ -161,7 +168,9 @@ const JobForm = ({ type, onSubmit }) => {
                 </Label>
                 <Select
                   value={formData.status_application}
-                  onValueChange={(value) => handleSelectChange('status_application', value)}
+                  onValueChange={(value) =>
+                    handleSelectChange("status_application", value)
+                  }
                   required
                 >
                   <SelectTrigger id="status_application">
@@ -215,7 +224,9 @@ const JobForm = ({ type, onSubmit }) => {
                   id="job_hasApplied"
                   name="job_hasApplied"
                   checked={formData.job_hasApplied}
-                  onCheckedChange={(checked) => handleSelectChange('job_hasApplied', checked)}
+                  onCheckedChange={(checked) =>
+                    handleSelectChange("job_hasApplied", checked)
+                  }
                 />
                 <Label htmlFor="job_hasApplied">Has Applied</Label>
               </div>
@@ -224,8 +235,11 @@ const JobForm = ({ type, onSubmit }) => {
         </div>
       )}
 
-      <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-        Add {isTracker ? 'Tracker' : 'Lead'}
+      <Button
+        type="submit"
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+      >
+        Add {isTracker ? "Tracker" : "Lead"}
       </Button>
     </form>
   );
