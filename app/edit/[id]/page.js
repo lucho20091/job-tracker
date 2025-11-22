@@ -16,7 +16,7 @@ const mapSupabaseJobToReactState = (supabaseJob) => {
     ...supabaseJob,
     job_isRemote: supabaseJob.job_isremote,
     job_hasApplied: supabaseJob.job_hasapplied,
-    job_description: supabaseJob.job_description,
+    job_description: supabaseJob.job_description || "", // Ensure job_description is an empty string if null
   };
 };
 

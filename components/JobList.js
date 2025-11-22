@@ -17,14 +17,14 @@ import Link from "next/link"; // Import Link for navigation
 const JobList = ({ jobs, onDelete, onUpdate }) => {
   if (!jobs || jobs.length === 0) {
     return (
-      <p className="text-center text-zinc-600 dark:text-[var(--color-black-200)] mt-8">
+      <p className="text-center text-zinc-600 dark:text-[var(--color-black-200)] mt-8 lg:mt-0">
         No job lead entries yet. Add one above!
       </p>
     );
   }
 
   return (
-    <div className="mt-8 w-full max-w-3xl mx-auto">
+    <div className="mt-8 lg:mt-0 w-full max-w-3xl mx-auto">
       <h2 className="text-2xl font-semibold text-center text-black dark:text-[var(--color-black-200)] mb-6">
         Job Lead Entries
       </h2>
