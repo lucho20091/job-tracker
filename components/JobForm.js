@@ -104,6 +104,23 @@ const JobForm = ({ type, onSubmit }) => {
         <Label htmlFor="job_isRemote">Remote Job</Label>
       </div>
 
+      {/* Job Application URL always visible for Tracker */}
+      {isTracker && (
+        <div className="space-y-2">
+          <Label htmlFor="job_application_url">
+            Job Application URL <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            type="url"
+            id="job_application_url"
+            name="job_application_url"
+            value={formData.job_application_url}
+            onChange={handleChange}
+            required
+          />
+        </div>
+      )}
+
       {/* Show Advanced Button for both Tracker and Leads */}
       <Button
         type="button"
@@ -127,19 +144,6 @@ const JobForm = ({ type, onSubmit }) => {
         <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-700 mt-4">
           {isTracker ? (
             <>
-              <div className="space-y-2">
-                <Label htmlFor="job_application_url">
-                  Job Application URL <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  type="url"
-                  id="job_application_url"
-                  name="job_application_url"
-                  value={formData.job_application_url}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
               <div className="space-y-2">
                 <Label htmlFor="job_description">Job Description</Label>
                 <Textarea
