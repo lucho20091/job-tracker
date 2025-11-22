@@ -61,7 +61,7 @@ const JobList = ({ jobs, type, onDelete, onUpdate }) => {
                     value={job.status_application}
                     onValueChange={(value) => onUpdate(job.id, { status_application: value })}
                   >
-                    <SelectTrigger id={`status-${job.id}`} className="w-[180px]">
+                    <SelectTrigger id={`status-${job.id}`} className="w-[180px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 border-zinc-300 dark:border-zinc-700">
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>

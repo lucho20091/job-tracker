@@ -13,9 +13,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/src/components/ui/select';
+import { ChevronDown, ChevronUp } from 'lucide-react'; // Import icons for the advanced button
 
 const JobForm = ({ type, onSubmit }) => {
   const isTracker = type === 'tracker';
+  const [showAdvanced, setShowAdvanced] = useState(false); // New state for advanced fields
   const [formData, setFormData] = useState({
     company_name: '',
     job_position: '',
@@ -55,6 +57,7 @@ const JobForm = ({ type, onSubmit }) => {
       status_application: 'applied',
       job_hasApplied: false,
     });
+    setShowAdvanced(false); // Reset advanced view after submission
   };
 
   return (
@@ -91,42 +94,6 @@ const JobForm = ({ type, onSubmit }) => {
         />
       </div>
 
-      {isTracker && (
-        <div className="space-y-2">
-          <Label htmlFor="job_description">Job Description</Label>
-          <Textarea
-            id="job_description"
-            name="job_description"
-            value={formData.job_description}
-            onChange={handleChange}
-            rows="3"
-          />
-        </div>
-      )}
-
-      {isTracker && (
-        <div className="space-y-2">
-          <Label htmlFor="status_application">
-            Application Status <span className="text-red-500">*</span>
-          </Label>
-          <Select
-            value={formData.status_application}
-            onValueChange={(value) => handleSelectChange('status_application', value)}
-            required
-          >
-            <SelectTrigger id="status_application">
-              <SelectValue placeholder="Select status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="applied">Applied</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-              <SelectItem value="interview">Interview</SelectItem>
-              <SelectItem value="accepted">Accepted</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      )}
-
       <div className="space-y-2">
         <Label htmlFor="job_application_url">
           Job Application URL {isTracker && <span className="text-red-500">*</span>}
@@ -141,17 +108,6 @@ const JobForm = ({ type, onSubmit }) => {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="company_url">Company URL</Label>
-        <Input
-          type="url"
-          id="company_url"
-          name="company_url"
-          value={formData.company_url}
-          onChange={handleChange}
-        />
-      </div>
-
       <div className="flex items-center space-x-2">
         <Checkbox
           id="job_isRemote"
@@ -162,16 +118,97 @@ const JobForm = ({ type, onSubmit }) => {
         <Label htmlFor="job_isRemote">Remote Job</Label>
       </div>
 
-      {!isTracker && (
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="job_hasApplied"
-            name="job_hasApplied"
-            checked={formData.job_hasApplied}
-            onCheckedChange={(checked) => handleSelectChange('job_hasApplied', checked)}
-          />
-          <Label htmlFor="job_hasApplied">Has Applied</Label>
+      {/* Show Advanced Button for Tracker */}
+      {isTracker && (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full mt-4"
+          onClick={() => setShowAdvanced(!showAdvanced)}
+        >
+          {showAdvanced ? (
+            <>
+              Hide Advanced <ChevronUp className="ml-2 h-4 w-4" />
+            </>
+          ) : (
+            <>
+              Show Advanced <ChevronDown className="ml-2 h-4 w-4" />
+            </>
+          )}
+        </Button>
+      )}
+
+      {/* Advanced Fields for Tracker */}
+      {isTracker && showAdvanced && (
+        <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-700 mt-4">
+          <div className="space-y-2">
+            <Label htmlFor="job_description">Job Description</Label>
+            <Textarea
+              id="job_description"
+              name="job_description"
+              value={formData.job_description}
+              onChange={handleChange}
+              rows="3"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="status_application">
+              Application Status <span className="text-red-500">*</span>
+            </Label>
+            <Select
+              value={formData.status_application}
+              onValueChange={(value) => handleSelectChange('status_application', value)}
+              required
+            >
+              <SelectTrigger id="status_application">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="applied">Applied</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="interview">Interview</SelectItem>
+                <SelectItem value="accepted">Accepted</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="company_url">Company URL</Label>
+            <Input
+              type="url"
+              id="company_url"
+              name="company_url"
+              value={formData.company_url}
+              onChange={handleChange}
+            />
+          </div>
         </div>
+      )}
+
+      {/* Fields for Leads (always visible, as per original logic for leads) */}
+      {!isTracker && (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="company_url">Company URL</Label>
+            <Input
+              type="url"
+              id="company_url"
+              name="company_url"
+              value={formData.company_url}
+              onChange={handleChange}
+            />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="job_hasApplied"
+              name="job_hasApplied"
+              checked={formData.job_hasApplied}
+              onCheckedChange={(checked) => handleSelectChange('job_hasApplied', checked)}
+            />
+            <Label htmlFor="job_hasApplied">Has Applied</Label>
+          </div>
+        </>
       )}
 
       <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
