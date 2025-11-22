@@ -288,14 +288,14 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col items-center bg-zinc-50 font-sans dark:bg-black py-12 px-4 sm:px-6 lg:px-8">
       <Toaster />
-      <main className="w-full max-w-7xl mx-auto lg:flex lg:space-x-8"> {/* Adjusted max-w and added flex for desktop */}
-        {/* Left Column: Title and View Toggles */}
-        <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0">
-          <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-zinc-50 mb-8">
+      <main className="w-full max-w-7xl mx-auto lg:flex lg:space-x-8">
+        {/* Left Column: Title, View Toggles, and Job Form */}
+        <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0 space-y-8"> {/* Added space-y-8 for vertical spacing */}
+          <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-zinc-50">
             Job Application Dashboard
           </h1>
 
-          <div className="flex justify-center lg:justify-start gap-4 mb-8 w-full">
+          <div className="flex justify-center lg:justify-start gap-4 w-full">
             <button
               onClick={() => setView('tracker')}
               className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
@@ -317,11 +317,11 @@ export default function Home() {
               Job Leads
             </button>
           </div>
+          <JobForm type={view} onSubmit={addJob} /> {/* Moved JobForm here */}
         </div>
 
-        {/* Right Column: Job Form and Job List */}
+        {/* Right Column: Job List */}
         <div className="lg:w-2/3 flex flex-col space-y-8">
-          <JobForm type={view} onSubmit={addJob} />
           <JobList
             jobs={view === 'tracker' ? jobTrackerItems : jobLeadItems}
             type={view}
