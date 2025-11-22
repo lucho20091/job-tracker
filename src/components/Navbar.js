@@ -27,7 +27,7 @@ const Navbar = () => {
   }
 
   return (
-    <nav className="bg-white dark:bg-black-900 shadow-md py-4 px-6 mb-8">
+    <nav className="bg-white dark:bg-zinc-900 shadow-md py-4 px-6 mb-8">
       <div className="container mx-auto flex justify-between items-center">
         <Link href="/" className="text-2xl font-bold text-blue-600 dark:text-blue-400">
           Job Dashboard
@@ -35,7 +35,7 @@ const Navbar = () => {
         <div className="flex items-center space-x-4">
           {session ? (
             <>
-              <span className="text-zinc-700 dark:text-black-100 text-sm hidden sm:block">
+              <span className="text-zinc-700 dark:text-zinc-300 text-sm hidden sm:block">
                 Hello, {session.user.email}
               </span>
               <button
