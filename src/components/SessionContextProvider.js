@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { supabase } from '@/src/integrations/supabase/client'; // Corrected import path
+import { supabase } from '@/src/integrations/supabase/client';
 
 const SessionContext = createContext(null);
 
@@ -26,13 +26,11 @@ export function SessionContextProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Removed the redirect logic for unauthenticated users.
+  // Now, only redirect authenticated users from /login to /
   useEffect(() => {
-    if (!loading) {
-      if (session && pathname === '/login') {
-        router.push('/');
-      } else if (!session && pathname !== '/login') {
-        router.push('/login');
-      }
+    if (!loading && session && pathname === '/login') {
+      router.push('/');
     }
   }, [session, loading, pathname, router]);
 
