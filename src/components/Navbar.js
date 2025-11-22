@@ -29,7 +29,7 @@ const Navbar = () => {
   return (
     <nav className="bg-white dark:bg-[var(--color-black-900)] shadow-md py-4 px-6 mb-8">
       <div className="container mx-auto flex justify-between items-center">
-        <Link href="/" className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+        <Link href="/" className="text-2xl font-bold text-[#8E8071] dark:text-[#8E8071]">
           Job Dashboard
         </Link>
         <div className="flex items-center space-x-4">
@@ -46,7 +46,7 @@ const Navbar = () => {
               </button>
             </>
           ) : (
-            <Link href="/login" className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors text-sm font-medium">
+            <Link href="/login" className="px-4 py-2 rounded-md bg-[#8E8071] text-white hover:bg-[#7A6F63] transition-colors text-sm font-medium">
               Sign In
             </Link>
           )}

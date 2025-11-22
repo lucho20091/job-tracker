@@ -35,8 +35,8 @@ export default function LoginPage() {
             variables: {
               default: {
                 colors: {
-                  brand: "hsl(210 70% 50%)", // Blue-600
-                  brandAccent: "hsl(210 70% 40%)", // Blue-700
+                  brand: "#8E8071",
+                  brandAccent: "#7A6F63",
                 },
               },
             }}

@@ -237,7 +237,7 @@ const JobForm = ({ type, onSubmit }) => {
 
       <Button
         type="submit"
-        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+        className="w-full bg-[#8E8071] hover:bg-[#7A6F63] text-white"
       >
         Add {isTracker ? "Tracker" : "Lead"}
       </Button>

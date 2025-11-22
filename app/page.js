@@ -313,14 +313,14 @@ export default function Home() {
             <Button
               variant={view === 'tracker' ? 'default' : 'outline'}
               onClick={() => setView('tracker')}
-              className={view === 'tracker' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
+              className={view === 'tracker' ? 'bg-[#8E8071] hover:bg-[#7A6F63] text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
             >
               Job Tracker
             </Button>
             <Button
               variant={view === 'leads' ? 'default' : 'outline'}
               onClick={() => setView('leads')}
-              className={view === 'leads' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
+              className={view === 'leads' ? 'bg-[#8E8071] hover:bg-[#7A6F63] text-white' : 'border-zinc-300 dark:border-[var(--color-black-600)]'}
             >
               Job Leads
             </Button>
