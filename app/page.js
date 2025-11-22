@@ -8,6 +8,7 @@ import { useSession } from '@/src/components/SessionContextProvider';
 import toast from 'react-hot-toast';
 import { Toaster } from 'react-hot-toast';
 import { supabase } from '@/src/integrations/supabase/client';
+import { Button } from '@/src/components/ui/button'; // Import shadcn Button
 
 const JOB_TRACKER_KEY = 'jobTrackerItems';
 const JOB_LEADS_KEY = 'jobLeadItems';
@@ -303,34 +304,28 @@ export default function Home() {
       <Toaster />
       <main className="w-full max-w-7xl mx-auto lg:flex lg:space-x-8">
         {/* Left Column: Title, View Toggles, and Job Form */}
-        <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0 space-y-8"> {/* Added space-y-8 for vertical spacing */}
+        <div className="lg:w-1/3 flex flex-col items-center lg:items-start mb-8 lg:mb-0 space-y-8">
           <h1 className="text-4xl font-bold text-center lg:text-left text-black dark:text-zinc-50">
             Job Application Dashboard
           </h1>
 
           <div className="flex justify-center lg:justify-start gap-4 w-full">
-            <button
+            <Button
+              variant={view === 'tracker' ? 'default' : 'outline'}
               onClick={() => setView('tracker')}
-              className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
-                view === 'tracker'
-                  ? 'bg-blue-600 text-white shadow-lg'
-                  : 'bg-zinc-200 text-zinc-800 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-600'
-              }`}
+              className={view === 'tracker' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-zinc-700'}
             >
               Job Tracker
-            </button>
-            <button
+            </Button>
+            <Button
+              variant={view === 'leads' ? 'default' : 'outline'}
               onClick={() => setView('leads')}
-              className={`px-6 py-3 rounded-full text-lg font-medium transition-colors ${
-                view === 'leads'
-                  ? 'bg-blue-600 text-white shadow-lg'
-                  : 'bg-zinc-200 text-zinc-800 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-50 dark:hover:bg-zinc-600'
-              }`}
+              className={view === 'leads' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'border-zinc-300 dark:border-zinc-700'}
             >
               Job Leads
-            </button>
+            </Button>
           </div>
-          <JobForm type={view} onSubmit={addJob} /> {/* Moved JobForm here */}
+          <JobForm type={view} onSubmit={addJob} />
         </div>
 
         {/* Right Column: Job List */}
