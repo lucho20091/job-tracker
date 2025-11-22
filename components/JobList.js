@@ -66,7 +66,7 @@ const JobList = ({ jobs, type, onDelete, onUpdate }) => {
                 <input
                   type="checkbox"
                   id={`hasApplied-${job.id}`}
-                  checked={job.job_hasApplied ?? false} {/* Added ?? false to ensure it's always a boolean */}
+                  checked={job.job_hasApplied ?? false}
                   onChange={(e) => onUpdate(job.id, { job_hasApplied: e.target.checked })}
                   className="h-4 w-4 text-blue-600 border-zinc-300 rounded focus:ring-blue-500 dark:bg-zinc-700 dark:border-zinc-600"
                 />
