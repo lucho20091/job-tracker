@@ -1,10 +1,10 @@
 "use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { useSession } from '@/src/components/SessionContextProvider';
-import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
+import React from "react";
+import Link from "next/link";
+import { useSession } from "@/src/components/SessionContextProvider";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 const Navbar = () => {
   const { session, supabase, loading } = useSession();
@@ -14,11 +14,11 @@ const Navbar = () => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      toast.success('Signed out successfully!');
-      router.push('/login'); // Redirect to login page after sign out
+      toast.success("Signed out successfully!");
+      router.push("/login"); // Redirect to login page after sign out
     } catch (error) {
-      console.error('Error signing out:', error.message);
-      toast.error('Failed to sign out.');
+      console.error("Error signing out:", error.message);
+      toast.error("Failed to sign out.");
     }
   };
 
@@ -29,7 +29,10 @@ const Navbar = () => {
   return (
     <nav className="bg-white dark:bg-[var(--color-black-900)] shadow-md py-4 px-6 mb-8">
       <div className="container mx-auto flex justify-between items-center">
-        <Link href="/" className="text-2xl font-bold text-[#8E8071] dark:text-[#8E8071]">
+        <Link
+          href="/"
+          className="text-2xl font-bold text-zinc-700 dark:text-[var(--color-black-200)]"
+        >
           Job Dashboard
         </Link>
         <div className="flex items-center space-x-4">
@@ -40,13 +43,16 @@ const Navbar = () => {
               </span>
               <button
                 onClick={handleSignOut}
-                className="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition-colors text-sm font-medium"
+                className="px-4 py-2 rounded-md bg-red-900 text-white hover:bg-red-900/90 transition-colors text-sm font-medium cursor-pointer"
               >
                 Sign Out
               </button>
             </>
           ) : (
-            <Link href="/login" className="px-4 py-2 rounded-md bg-[#8E8071] text-white hover:bg-[#7A6F63] transition-colors text-sm font-medium">
+            <Link
+              href="/login"
+              className="px-4 py-2 rounded-md bg-[#8E8071] text-white hover:bg-[#7A6F63] transition-colors text-sm font-medium cursor-pointer"
+            >
               Sign In
             </Link>
           )}
