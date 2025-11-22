@@ -12,23 +12,42 @@ import { supabase } from '@/src/integrations/supabase/client';
 const JOB_TRACKER_KEY = 'jobTrackerItems';
 const JOB_LEADS_KEY = 'jobLeadItems';
 
-// Helper function to filter job data based on type to match Supabase schema
+// Helper function to filter job data based on type and map to Supabase schema
 const filterJobDataForSupabase = (job, type) => {
-  const baseFields = ['id', 'user_id', 'company_name', 'job_position', 'job_application_url', 'company_url', 'job_isRemote', 'created_at'];
+  const commonMapping = {
+    id: 'id',
+    user_id: 'user_id',
+    company_name: 'company_name',
+    job_position: 'job_position',
+    job_application_url: 'job_application_url',
+    company_url: 'company_url',
+    job_isremote: 'job_isRemote', // Map React state 'job_isRemote' to Supabase 'job_isremote'
+    created_at: 'created_at',
+  };
+
   let filteredJob = {};
 
   if (type === 'tracker') {
-    const trackerFields = [...baseFields, 'job_description', 'status_application'];
-    for (const field of trackerFields) {
-      if (job[field] !== undefined) {
-        filteredJob[field] = job[field];
+    const trackerMapping = {
+      ...commonMapping,
+      job_description: 'job_description',
+      status_application: 'status_application',
+    };
+    for (const dbField in trackerMapping) {
+      const reactField = trackerMapping[dbField];
+      if (job[reactField] !== undefined) {
+        filteredJob[dbField] = job[reactField];
       }
     }
   } else if (type === 'leads') {
-    const leadFields = [...baseFields, 'job_hasApplied'];
-    for (const field of leadFields) {
-      if (job[field] !== undefined) {
-        filteredJob[field] = job[field];
+    const leadMapping = {
+      ...commonMapping,
+      job_hasapplied: 'job_hasApplied', // Map React state 'job_hasApplied' to Supabase 'job_hasapplied'
+    };
+    for (const dbField in leadMapping) {
+      const reactField = leadMapping[dbField];
+      if (job[reactField] !== undefined) {
+        filteredJob[dbField] = job[reactField];
       }
     }
   }
@@ -210,16 +229,28 @@ export default function Home() {
   const updateJob = async (id, updates) => {
     if (userId) {
       // Authenticated: use Supabase
+      // Map updates to Supabase column names if necessary
+      const mappedUpdates = {};
+      for (const key in updates) {
+        if (key === 'job_isRemote') {
+          mappedUpdates['job_isremote'] = updates[key];
+        } else if (key === 'job_hasApplied') {
+          mappedUpdates['job_hasapplied'] = updates[key];
+        } else {
+          mappedUpdates[key] = updates[key];
+        }
+      }
+
       try {
         if (view === 'tracker') {
-          const { data, error } = await supabase.from('job_tracker_entries').update(updates).eq('id', id).eq('user_id', userId).select();
+          const { data, error } = await supabase.from('job_tracker_entries').update(mappedUpdates).eq('id', id).eq('user_id', userId).select();
           if (error) throw error;
           setJobTrackerItems((prev) =>
             prev.map((job) => (job.id === id ? { ...job, ...updates } : job))
           );
           toast.success('Job tracker entry updated!');
         } else {
-          const { data, error } = await supabase.from('job_lead_entries').update(updates).eq('id', id).eq('user_id', userId).select();
+          const { data, error } = await supabase.from('job_lead_entries').update(mappedUpdates).eq('id', id).eq('user_id', userId).select();
           if (error) throw error;
           setJobLeadItems((prev) =>
             prev.map((job) => (job.id === id ? { ...job, ...updates } : job))
