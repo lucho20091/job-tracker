@@ -10,13 +10,9 @@ const JobForm = ({ type, onSubmit }) => {
     job_application_url: '',
     company_url: '',
     job_isRemote: true,
-    ...(isTracker && {
-      job_description: '',
-      status_application: 'applied',
-    }),
-    ...(!isTracker && {
-      job_hasApplied: false,
-    }),
+    job_description: '', // Always include, default empty
+    status_application: 'applied', // Always include, default 'applied'
+    job_hasApplied: false, // Always include, default false
   });
 
   const handleChange = (e) => {
@@ -36,13 +32,9 @@ const JobForm = ({ type, onSubmit }) => {
       job_application_url: '',
       company_url: '',
       job_isRemote: true,
-      ...(isTracker && {
-        job_description: '',
-        status_application: 'applied',
-      }),
-      ...(!isTracker && {
-        job_hasApplied: false,
-      }),
+      job_description: '',
+      status_application: 'applied',
+      job_hasApplied: false,
     });
   };
 
