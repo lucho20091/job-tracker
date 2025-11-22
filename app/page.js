@@ -54,6 +54,19 @@ const filterJobDataForSupabase = (job, type) => {
   return filteredJob;
 };
 
+// New helper function to map Supabase snake_case data to React camelCase state
+const mapSupabaseJobToReactState = (supabaseJob) => {
+  if (!supabaseJob) return null;
+  return {
+    ...supabaseJob,
+    job_isRemote: supabaseJob.job_isremote,
+    job_hasApplied: supabaseJob.job_hasapplied,
+    // These might already match, but being explicit for consistency
+    job_description: supabaseJob.job_description,
+    status_application: supabaseJob.status_application,
+  };
+};
+
 export default function Home() {
   const { session, loading: sessionLoading } = useSession();
   const [view, setView] = useState('tracker'); // 'tracker' or 'leads'
@@ -82,7 +95,7 @@ export default function Home() {
         .order('created_at', { ascending: false });
 
       if (trackerError) throw trackerError;
-      setJobTrackerItems(trackerData || []);
+      setJobTrackerItems(trackerData ? trackerData.map(mapSupabaseJobToReactState) : []);
 
       const { data: leadsData, error: leadsError } = await supabase
         .from('job_lead_entries')
@@ -91,7 +104,7 @@ export default function Home() {
         .order('created_at', { ascending: false });
 
       if (leadsError) throw leadsError;
-      setJobLeadItems(leadsData || []);
+      setJobLeadItems(leadsData ? leadsData.map(mapSupabaseJobToReactState) : []);
 
     } catch (error) {
       console.error('Error fetching jobs:', error.message);
@@ -161,13 +174,13 @@ export default function Home() {
           const filteredJob = filterJobDataForSupabase(jobWithUserId, 'tracker');
           const { data, error } = await supabase.from('job_tracker_entries').insert(filteredJob).select();
           if (error) throw error;
-          setJobTrackerItems((prev) => [...prev, data[0]]);
+          setJobTrackerItems((prev) => [...prev, mapSupabaseJobToReactState(data[0])]); // Map new data
           toast.success('Job tracker entry added!');
         } else {
           const filteredJob = filterJobDataForSupabase(jobWithUserId, 'leads');
           const { data, error } = await supabase.from('job_lead_entries').insert(filteredJob).select();
           if (error) throw error;
-          setJobLeadItems((prev) => [...prev, data[0]]);
+          setJobLeadItems((prev) => [...prev, mapSupabaseJobToReactState(data[0])]); // Map new data
           toast.success('Job lead entry added!');
         }
       } catch (error) {
