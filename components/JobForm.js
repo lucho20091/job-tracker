@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { Textarea } from "@/src/components/ui/textarea";
@@ -15,17 +15,28 @@ import {
 } from "@/src/components/ui/select";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-const JobForm = ({ onSubmit }) => {
+const JobForm = ({ onSubmit, initialData = {}, isEditMode = false }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [formData, setFormData] = useState({
     company_name: "",
     job_position: "",
-    job_application_url: "", // Now optional
+    job_application_url: "",
     company_url: "",
     job_isRemote: true,
-    job_description: "", // New optional field
+    job_description: "",
     job_hasApplied: false,
+    ...initialData, // Pre-populate with initialData if provided
   });
+
+  // Update form data if initialData changes (e.g., when navigating to edit page)
+  useEffect(() => {
+    if (initialData) {
+      setFormData((prevData) => ({
+        ...prevData,
+        ...initialData,
+      }));
+    }
+  }, [initialData]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -44,21 +55,28 @@ const JobForm = ({ onSubmit }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({
-      ...formData,
-      id: crypto.randomUUID(),
-      created_at: new Date().toISOString(),
-    });
-    setFormData({
-      company_name: "",
-      job_position: "",
-      job_application_url: "",
-      company_url: "",
-      job_isRemote: true,
-      job_description: "",
-      job_hasApplied: false,
-    });
-    setShowAdvanced(false);
+    if (isEditMode) {
+      // In edit mode, pass the current form data (which includes the ID from initialData)
+      onSubmit(formData);
+    } else {
+      // In add mode, generate new ID and created_at
+      onSubmit({
+        ...formData,
+        id: crypto.randomUUID(),
+        created_at: new Date().toISOString(),
+      });
+      // Reset form only after adding a new job
+      setFormData({
+        company_name: "",
+        job_position: "",
+        job_application_url: "",
+        company_url: "",
+        job_isRemote: true,
+        job_description: "",
+        job_hasApplied: false,
+      });
+      setShowAdvanced(false);
+    }
   };
 
   return (
@@ -67,7 +85,7 @@ const JobForm = ({ onSubmit }) => {
       className="p-6 bg-white dark:bg-[var(--color-black-900)] shadow-md rounded-lg space-y-4 w-full max-w-md mx-auto border border-zinc-200 dark:border-[var(--color-black-600)]"
     >
       <h2 className="text-2xl font-semibold text-center text-black dark:text-[var(--color-black-200)] mb-6">
-        Add New Job Lead
+        {isEditMode ? "Edit Job Lead" : "Add New Job Lead"}
       </h2>
 
       <div className="space-y-2">
@@ -177,7 +195,7 @@ const JobForm = ({ onSubmit }) => {
         type="submit"
         className="w-full bg-[#8E8071] hover:bg-[#7A6F63] text-white"
       >
-        Add Lead
+        {isEditMode ? "Update Lead" : "Add Lead"}
       </Button>
     </form>
   );

@@ -12,6 +12,7 @@ import {
 import { Button } from "@/src/components/ui/button";
 import { Label } from "@/src/components/ui/label";
 import { Checkbox } from "@/src/components/ui/checkbox";
+import Link from "next/link"; // Import Link for navigation
 
 const JobList = ({ jobs, onDelete, onUpdate }) => {
   if (!jobs || jobs.length === 0) {
@@ -43,14 +44,21 @@ const JobList = ({ jobs, onDelete, onUpdate }) => {
                   {new Date(job.created_at).toLocaleDateString()}
                 </CardDescription>
               </div>
-              <Button
-                variant="destructive"
-                className="bg-red-900"
-                size="sm"
-                onClick={() => onDelete(job.id)}
-              >
-                Delete
-              </Button>
+              <div className="flex space-x-2">
+                <Link href={`/edit/${job.id}`} passHref>
+                  <Button variant="outline" size="sm">
+                    Edit
+                  </Button>
+                </Link>
+                <Button
+                  variant="destructive"
+                  className="bg-red-900"
+                  size="sm"
+                  onClick={() => onDelete(job.id)}
+                >
+                  Delete
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="pt-2">
               {job.job_description && (
