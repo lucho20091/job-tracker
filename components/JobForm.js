@@ -67,9 +67,9 @@ const JobForm = ({ type, onSubmit }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="p-6 bg-white dark:bg-zinc-900 shadow-md rounded-lg space-y-4 w-full max-w-md mx-auto border border-zinc-200 dark:border-zinc-700"
+      className="p-6 bg-white dark:bg-black-900 shadow-md rounded-lg space-y-4 w-full max-w-md mx-auto border border-zinc-200 dark:border-black-700"
     >
-      <h2 className="text-2xl font-semibold text-center text-black dark:text-zinc-50 mb-6">
+      <h2 className="text-2xl font-semibold text-center text-black dark:text-black-50 mb-6">
         Add New {isTracker ? "Job Tracker" : "Job Lead"}
       </h2>
 
@@ -148,7 +148,7 @@ const JobForm = ({ type, onSubmit }) => {
 
       {/* Advanced Fields for Tracker and Leads */}
       {showAdvanced && (
-        <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-zinc-700 mt-4">
+        <div className="space-y-4 pt-4 border-t border-zinc-200 dark:border-black-700 mt-4">
           {isTracker ? (
             <>
               <div className="space-y-2">

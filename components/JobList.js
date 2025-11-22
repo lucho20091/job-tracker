@@ -18,7 +18,7 @@ const JobList = ({ jobs, type, onDelete, onUpdate }) => {
 
   if (!jobs || jobs.length === 0) {
     return (
-      <p className="text-center text-zinc-600 dark:text-zinc-400 mt-8">
+      <p className="text-center text-zinc-600 dark:text-black-200 mt-8">
         No {isTracker ? 'job tracker' : 'job lead'} entries yet. Add one above!
       </p>
     );
@@ -26,12 +26,12 @@ const JobList = ({ jobs, type, onDelete, onUpdate }) => {
 
   return (
     <div className="mt-8 w-full max-w-3xl mx-auto">
-      <h2 className="text-2xl font-semibold text-center text-black dark:text-zinc-50 mb-6">
+      <h2 className="text-2xl font-semibold text-center text-black dark:text-black-50 mb-6">
         {isTracker ? 'Job Tracker Entries' : 'Job Lead Entries'}
       </h2>
       <div className="space-y-4">
         {jobs.map((job) => (
-          <Card key={job.id} className="border-zinc-200 dark:border-zinc-700">
+          <Card key={job.id} className="border-zinc-200 dark:border-black-700">
             <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
               <div className="space-y-1">
                 <CardTitle className="text-lg">{job.job_position} at {job.company_name}</CardTitle>
@@ -49,7 +49,7 @@ const JobList = ({ jobs, type, onDelete, onUpdate }) => {
             </CardHeader>
             <CardContent className="pt-2">
               {job.job_description && (
-                <p className="text-zinc-700 dark:text-zinc-300 text-sm mb-2">
+                <p className="text-zinc-700 dark:text-black-100 text-sm mb-2">
                   <span className="font-semibold">Description:</span> {job.job_description}
                 </p>
               )}
@@ -61,7 +61,7 @@ const JobList = ({ jobs, type, onDelete, onUpdate }) => {
                     value={job.status_application}
                     onValueChange={(value) => onUpdate(job.id, { status_application: value })}
                   >
-                    <SelectTrigger id={`status-${job.id}`} className="w-[180px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 border-zinc-300 dark:border-zinc-700">
+                    <SelectTrigger id={`status-${job.id}`} className="w-[180px] bg-white dark:bg-black-800 text-zinc-900 dark:text-black-50 border-zinc-300 dark:border-black-700">
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
